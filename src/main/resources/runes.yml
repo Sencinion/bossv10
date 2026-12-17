@@ -1,0 +1,180 @@
+# Runes & Rune Bearer settings. After editing, run /boss reload (or /boss rune reload).
+# Damage values for runes are in hearts (2 = 2 hearts = 4 health). Times are in seconds.
+# Colors: &a, or hex like &#E63946. {color} is the rune's color, any setting of a rune can be used as {placeholder}.
+# Lore is written when an item is created, so give yourself a new rune after changing it.
+
+# ---------------------------------------------------------------- Rune Bearer (the roaming mini boss)
+spawn:
+  enabled: true
+  # Minutes between spawns. One Rune Bearer appears near one random online player each time.
+  interval-minutes: 10
+  # It spawns between min-distance and radius blocks (horizontal) away from the chosen player.
+  radius: 100
+  min-distance: 30
+  # Only these dimensions are used: NORMAL, NETHER, THE_END
+  environments: [NORMAL]
+  # No new one spawns while this many are alive.
+  max-alive: 1
+  # Minutes until an unkilled Rune Bearer vanishes. 0 = never.
+  despawn-minutes: 0
+  announce: true
+  # The chat message names the exact coordinates, and repeats them every this many seconds while the Bearer
+  # is alive (0 = only when he appears).
+  coordinates-in-chat: true
+  coordinates-every-seconds: 60
+
+bearer:
+  # Gradient of the name (the name is always bold).
+  name: 'RUNE BEARER'
+  gradient-from: '#B14FFF'
+  gradient-to: '#4FD1FF'
+  # A normal player has 20 health, so 60 is 3x. Set this to change it.
+  health: 60
+  # What he fights with: mace (with wind charges, no enchantments) or sword (netherite, Sharpness IV).
+  weapon: mace
+  # Hit damage in half-hearts when he swings at you.
+  attack-damage: 10.5
+  # The mace smash: this much damage plus what the fall adds (like a real mace), times the multiplier.
+  mace-damage: 6
+  smash-multiplier: 1.0
+  # He sets off a wind charge at his feet, flies at you and smashes down on you.
+  wind:
+    cooldown-ticks: 120
+    # Only when you are between these distances (blocks).
+    min-distance: 6
+    max-distance: 20
+    # How high and how far forward the wind charge throws him.
+    launch: 1.15
+    horizontal: 0.5
+  # Blocks it can hit from.
+  attack-range: 5
+  attack-cooldown-ticks: 12
+  # true: its hits ignore your armor.
+  attack-ignores-armor: false
+  move-speed: 0.3
+  knockback-resistance: 0.6
+  # How far away it notices players.
+  aggro-range: 40
+  # Protection level on all 4 armor pieces (Protection IV x4 = 64% less damage). 0 = off.
+  protection-level: 4
+  armor: 20
+  armor-toughness: 12
+  sword-sharpness: 4
+  # Texture of the body, from the resource pack (assets/bosses/textures/entity/player/herobrine.png).
+  skin: 'bosses:entity/player/herobrine'
+  boss-bar: true
+  xp: 100
+  # The armor is only worn, it never drops. These runes drop on death.
+  drops:
+    count: 1
+    # Which rune drops uses the chances below ("chances").
+
+# ---------------------------------------------------------------- chances
+# Chance of each rune in percent (they do not have to add up to 100). Used when the Rune Bearer drops a rune
+# and when a Rune Reroll is used.
+chances:
+  strength: 20
+  range: 30
+  magic: 10
+  stun: 30
+  equestrian: 10
+
+# ---------------------------------------------------------------- applying runes
+apply:
+  # Drag a rune onto a weapon in your inventory and RIGHT CLICK to apply it.
+  # A weapon holds one rune: a second rune cannot be put on top of it. (The Bear Claw is separate.)
+  weapons: [SWORD, AXE, SPEAR, MACE]
+
+# ---------------------------------------------------------------- reroll
+reroll:
+  name: '&#7EF9FF&lRune Reroll'
+  lore:
+  - '&7Right click to choose: reroll your race'
+  - '&7or one of the runes in your inventory.'
+  - '&7Or drag it onto a Rune in your inventory.'
+  allow-same: false
+  recipe:
+    amount: 1
+    # P = paper, B = book, D = diamond, F = feather. Use a space for empty.
+    shape: ['PBP', 'DFD', 'PBP']
+    ingredients: { P: PAPER, B: BOOK, D: DIAMOND, F: FEATHER }
+
+# ---------------------------------------------------------------- the runes
+runes:
+  strength:
+    color: '&#E63946'
+    name: '{color}&lStrength Rune'
+    multiplier: 1.5
+    lore:
+    - '{color}Passive: &fBrute Force'
+    - '&7Your hits with this weapon deal {multiplier}x damage.'
+    - ''
+    - '&8Drag onto a weapon, then right click.'
+  range:
+    color: '&#52B788'
+    name: '{color}&lRange Rune'
+    bonus: 1
+    lore:
+    - '{color}Passive: &fLong Reach'
+    - '&7+{bonus} block of reach while this weapon'
+    - '&7is in your main hand.'
+    - ''
+    - '&8Drag onto a weapon, then right click.'
+  magic:
+    color: '&#9D4EDD'
+    name: '{color}&lMagic Rune'
+    # How many magic orbs circle your head while you hold the weapon.
+    projectiles: 5
+    damage-hearts: 2
+    # Seconds until a fired orb comes back.
+    recharge-seconds: 6
+    # Seconds between two shots.
+    shot-delay: 0.3
+    speed: 1.4
+    range: 30
+    armor-bypass: true
+    # Look of the orbs: size, how fast they circle and how far from your head.
+    orb-size: 0.4
+    orbit-speed: 0.11
+    orbit-radius: 0.85
+    lore:
+    - '{color}Ability: &fArcane Orbs &7(Right Click)'
+    - '&7{projectiles} magic orbs circle your head.'
+    - '&7Each right click fires one for {damage-hearts} hearts.'
+    - '&7Armor bypass: &f{armor-bypass}'
+    - '{color}Recharge: &f{recharge-seconds}s &7per orb'
+    - ''
+    - '&8Drag onto a weapon, then right click.'
+  stun:
+    color: '&#FFD60A'
+    name: '{color}&lStun Rune'
+    duration: 1.5
+    cooldown: 10
+    range: 20
+    lore:
+    - '{color}Ability: &fParalyze &7(Right Click)'
+    - '&7Aim at a target to freeze it in place'
+    - '&7for {duration}s. It cannot move.'
+    - '{color}Cooldown: &f{cooldown}s'
+    - ''
+    - '&8Drag onto a weapon, then right click.'
+  equestrian:
+    color: '&#A8F0E4'
+    name: '{color}&lEquestrian Rune'
+    duration: 30
+    cooldown: 60
+    spear-sharpness: 5
+    horse-speed: 0.35
+    horse-jump: 1.0
+    # Sneaking (shift) always gets you off the horse and ends the ability.
+    # This only decides whether other ways of getting off (like being pushed) are allowed.
+    allow-dismount: false
+    lore:
+    - '{color}Ability: &fGhost Rider &7(Right Click)'
+    - '&7Ride a skeleton horse for {duration}s and wield'
+    - '&7the Ghost Spear (Netherite, Sharpness {spear-sharpness}).'
+    - '&7Charge through enemies to pierce them.'
+    - '&7Sneak to hop off and end it early.'
+    - '{color}Cooldown: &f{cooldown}s'
+    - ''
+    - '&8Drag onto a weapon, then right click.'

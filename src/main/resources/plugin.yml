@@ -1,0 +1,19 @@
+name: BossPlugin
+version: 0.18.0
+main: me.bosses.BossPlugin
+api-version: '26.2'
+commands:
+  boss:
+    description: Boss admin commands
+    usage: "/boss <setup|summon|kill|remove|arena> <name>, /boss arena remove <name>, /boss item give <name>, /boss reload, /boss race <player> <race|none>, /boss mob spawn <bear|boar>, /boss item give <bear_claw|boar_tusk|bear_meat|...>, /boss rune <give|bearer|clear|reload> ..."
+    permission: boss.admin
+  recipe:
+    description: Shows the Race Reroll and Rune Reroll recipes
+    usage: /recipe
+    aliases: [recipes]
+    permission: boss.recipe
+permissions:
+  boss.admin:
+    default: op
+  boss.recipe:
+    default: true

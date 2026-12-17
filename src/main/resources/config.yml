@@ -1,0 +1,444 @@
+# BossPlugin settings. After editing, run /boss reload.
+# New health and damage values apply the next time a boss spawns.
+# All boss attack damage ignores armor. Damage is in half-hearts: 2 = 1 heart, 6 = 3 hearts.
+
+config-version: 4
+
+# Countdown messages before an attack. The number is how many seconds are left.
+# true shows it, false hides it. You can add other numbers, for example '45': true
+# A number only appears if it is shorter than that attack's time (10 never shows for a 10s attack).
+# A warning is also hidden when a stronger attack lands at the same moment (the main attack's
+# countdown is skipped when it ends on the same second as a secondary or ultimate attack).
+warnings:
+  '60': true
+  '30': true
+  '10': true
+  '5': false
+  '4': false
+  '3': false
+  '2': false
+  '1': true
+
+models:
+  # true: bosses use the custom item models from the resource pack that players install themselves.
+  # false: bosses are built from plain vanilla blocks and need no pack.
+  textured: true
+
+# How far away (in blocks) a boss notices players and follows them. Bosses are never teleported
+# back to the middle of their arena any more: they simply keep following whoever is closest.
+follow-range: 64
+
+# What the summoning menu on each temple pedestal asks for. Up to 3 items per boss, written as
+# ITEM_NAME: amount (1 to 64). Use the item names from the Bukkit Material list, for example DIAMOND_BLOCK.
+# Run /boss reload after changing these. Menus that are already open keep the old list.
+offerings:
+  golem:
+    EMERALD_BLOCK: 4
+    VINE: 8
+    MOSSY_COBBLESTONE: 4
+  serpent:
+    DIAMOND: 4
+    WATER_BUCKET: 1
+    BOOK: 4
+  dragon:
+    BLAZE_ROD: 2
+    BLACKSTONE: 8
+    LAVA_BUCKET: 1
+  cosmos:
+    NETHERITE_INGOT: 1
+    COAL: 32
+    ENDER_EYE: 1
+
+swords:
+  # Sharpness level on every boss sword (0 removes it).
+  sharpness: 5
+  
+  # Lore shown on each sword. Colors: &a, or hex like &#54F4A3. {color} is the sword's theme color.
+  # Any setting of the sword can be used as a placeholder, e.g. {cooldown}, {range}, {stun}, {radius}.
+  # Lore is written when a sword is created, so give yourself a new sword after changing it.
+  nature: # Sword of Nature (Mossy Golem)
+    cooldown: 10
+    # How far the vine reaches, in blocks.
+    range: 20
+    # How fast the vine pulls you (blocks per tick).
+    pull-speed: 1.1
+    lore:
+    - '{color}Ability: &fVine Grapple &7(Right Click)'
+    - '&7Shoot a vine up to {range} blocks. If it hits a'
+    - '&7block, mob or player, it pulls you toward it.'
+    - '{color}Cooldown: &f{cooldown}s'
+    - ''
+    - '{color}Passive: &fFeather Roots'
+    - '&7You take no fall damage while holding this.'
+  ocean: # Sword of the Ocean (Ocean Serpent)
+    cooldown: 10
+    # How far you can target.
+    range: 30
+    # Seconds the target is stunned.
+    stun: 3
+    # Launch speed of the water spout (1.1 is about 6 blocks).
+    launch-velocity: 1.1
+    lore:
+    - '{color}Ability: &fWater Spout &7(Right Click)'
+    - '&7Aim at a target. A water spout erupts under it,'
+    - '&7launches it up and stuns it for {stun}s.'
+    - '{color}Cooldown: &f{cooldown}s'
+    - ''
+    - '{color}Passive: &fGills'
+    - '&7Water breathing while holding this.'
+  hearth: # Sword of the Hearth (Fire Dragon)
+    cooldown: 10
+    # Radius of the healing circle around you.
+    radius: 5
+    # Regeneration level for other players inside it (1 = Regeneration I).
+    regen-level: 1
+    # true: the holder gets the regeneration too.
+    heal-self: false
+    # Damage of the large fireball (a ghast fireball is 6, so 15 is 2.5x). Ignores mob armor.
+    fireball-damage: 15
+    # Size of the fireball model (a ghast fireball is 1).
+    fireball-size: 2.5
+    # Blast radius around where the fireball lands.
+    blast-radius: 4
+    lore:
+    - '{color}Ability: &fHearth Fireball &7(Right Click)'
+    - '&7Shoot a huge fireball where you aim. It is {fireball-size}x'
+    - '&7the size and deals {fireball-damage} damage.'
+    - '{color}Cooldown: &f{cooldown}s'
+    - ''
+    - '{color}Passive: &fHearthlight'
+    - '&7Players within {radius} blocks of you regenerate.'
+  cosmos: # Sword of the Cosmos (Cosmos Eye)
+    cooldown: 30
+    # Seconds of ghost form.
+    ghost: 10
+    # Extra max health you gain, as a percent of the absorbed mob's max health.
+    absorb-bonus-percent: 20
+    # Mobs that cannot be absorbed (entity types).
+    cannot-absorb:
+    - ENDER_DRAGON
+    - WITHER
+    - WARDEN
+    lore:
+    - '{color}Ability: &fGhost Form &7(Right Click)'
+    - '&7Turn into a ghost for {ghost}s. You can fly and'
+    - '&7nothing can damage you. Others still see you.'
+    - '{color}Cooldown: &f{cooldown}s'
+    - ''
+    - '{color}Passive: &fAbsorb'
+    - '&7Shift + Left Click a mob to absorb it into the sword.'
+    - '&7Shift + Right Click to release it. While you hold the'
+    - '&7sword you gain {absorb-bonus-percent}% of its max health.'
+
+golem:
+  # Seconds between each attack. If two land together, the stronger one is used.
+  attack-every-seconds:
+    main: 3
+    secondary: 30
+    ultimate: 90
+  # Mossy Golem max health. The game caps this at 1024 unless you raise it in spigot.yml.
+  health: 600
+  damage:
+    # Main attack: thrown rocks (8 hearts).
+    rocks: 16
+    # Secondary attack: the marked swipe, direct hit (10 hearts).
+    swipe: 20
+    # Secondary attack: poison for players hit by the edge of the swipe.
+    swipe-poison-seconds: 15
+    # Fall damage per block fallen after the earthquake launches you (0 = no fall damage).
+    quake-fall: 6
+  ultimate:
+    # The earthquake hits everyone inside a square of this many blocks, centered on the Golem.
+    size: 50
+
+arenas:
+  # Floor height of the Nether (dragon) and End (cosmos) arenas. The arenas are round, 100 blocks across.
+  dragon-y: 70
+  cosmos-y: 64
+
+serpent:
+  # Seconds between each attack. If two land together, the stronger one is used.
+  attack-every-seconds:
+    main: 3
+    secondary: 30
+    ultimate: 90
+  # Ocean Serpent max health (the Ender Dragon has 200).
+  health: 800
+  damage:
+    # Main attack: each of the 3 water shots (7 hearts).
+    water: 10
+    # Secondary attack: a direct bite (12 hearts).
+    bite: 20
+    # Ultimate: damage dealt to everyone caught in the crash when the Serpent falls back into the water (10 hearts).
+    slam: 20
+    # Ultimate: fall damage after the splash throws you up is
+    # (blocks fallen - 3) * slam-fall-multiplier + slam-fall-bonus.
+    slam-fall-multiplier: 2
+    slam-fall-bonus: 2
+  ultimate:
+    # The splash hits everyone inside a square of this many blocks, centered on the Serpent.
+    size: 40
+
+dragon:
+  # Seconds between each attack. If two land together, the stronger one is used.
+  attack-every-seconds:
+    main: 3
+    secondary: 30
+    ultimate: 90
+  # Fire Dragon max health (the Ender Dragon has 200).
+  health: 1000
+  damage:
+    # Main attack: fireball (7 hearts).
+    fireball: 14
+    # Secondary attack: fiery swipe (13 hearts).
+    swipe: 26
+    # Ultimate: damage when the volcano throws you up, and when you land (stunned for 2 seconds).
+    volcano-up: 10
+    volcano-land: 16
+  ultimate:
+    # Ticks between the warning marker and the eruption (20 ticks = 1 second). Whoever is still on it is thrown up.
+    warning-ticks: 20
+    # Launch speed of the volcano (1.3 is about 8 blocks).
+    launch-velocity: 1.8
+
+cosmos:
+  # Seconds between each attack. If two land together, the stronger one is used.
+  attack-every-seconds:
+    main: 3
+    secondary: 30
+    ultimate: 90
+  # Cosmos Eye max health (the Ender Dragon has 200).
+  health: 1000
+  damage:
+    # Main attack: the big laser (8 hearts).
+    laser: 12
+    # Secondary attack: each thin laser from the two eyes (2 hearts).
+    zap: 5
+  secondary:
+    # How many fake eyes appear (each one also fires lasers).
+    clones: 3
+    # Seconds the fake eyes fly around.
+    clone-seconds: 16
+  ultimate:
+    # Every player is teleported to a random spot within this many blocks of the Cosmos Eye.
+    teleport-radius: 30
+    # How many random 2x2 patches of the island fall away into the void (never where a player landed).
+    holes: 40
+    # Seconds the patches glow before they fall away.
+    fall-delay-seconds: 1.5
+
+# ---------------------------------------------------------------------------------------------
+# Races. /boss setup gives every player online a random race, shown as a charm in their inventory.
+# Charms cannot be dropped, are kept on death and cannot be put into chests. Lore: {color} is the race's
+# color and any number in the race's settings can be used as a placeholder, e.g. {hearts}, {range}.
+# Lore is written when a charm is created, so a new charm is needed after changing it.
+# Health is in hearts (2 health = 1 heart).
+# ---------------------------------------------------------------------------------------------
+charms:
+  # Set to true by /boss setup. While true, players who join without a race get a random one.
+  enabled: false
+  give-on-join: true
+  # Chance of each race, in percent (they do not have to add up to 100). Used when /boss setup gives everyone
+  # a race, when a new player joins and when a Race Reroll is used.
+  chances:
+    villager: 20
+    spider: 20
+    giraffe: 20
+    blaze: 15
+    enderman: 15
+    angelic: 10
+  # false: a reroll always gives a different race than the one you have.
+  reroll-allow-same: false
+  villager:
+    # Level of the Hero of the Village and Luck effects that are always on.
+    hero-level: 1
+    luck-level: 1
+    # Fortune on the pickaxe, shovel, hoe or axe in your hand (not if it has Silk Touch).
+    fortune: 3
+    # Looting on the sword or spear in your hand.
+    looting: 3
+    lore:
+    - '{color}Race: &fVillager'
+    - '&7Normal health.'
+    - ''
+    - '{color}Always: &fHero of the Village &7and &fLuck'
+    - '{color}Tools: &7Pickaxes, shovels, hoes and axes get'
+    - '&7Fortune {fortune} (unless they have Silk Touch).'
+    - '{color}Weapons: &7Swords and spears get Looting {looting}.'
+  spider:
+    hearts: 2
+    lore:
+    - '{color}Race: &fSpider'
+    - '&7+{hearts} hearts.'
+    - ''
+    - '{color}Climb: &7Walk into a wall to climb it.'
+    - '&7Sneak to hold on.'
+    - '{color}Passive: &7No fall damage.'
+    - '{color}Passive: &7Cobwebs do not slow you down.'
+  giraffe:
+    hearts: 4
+    # Block and entity interaction range, in blocks.
+    range: 6
+    # Speed level while the charm is switched on.
+    speed-level: 2
+    lore:
+    - '{color}Race: &fGiraffe'
+    - '&7+{hearts} hearts.'
+    - '{color}Reach: &7Block and entity range is {range} blocks.'
+    - ''
+    - '{color}Ability: &fSpeed {speed-level} &7(Right Click)'
+    - '&7Right click to switch the speed on (the charm'
+    - '&7glows). Right click again to switch it off.'
+  enderman:
+    hearts: 4
+    # How far the teleport can take you, in blocks.
+    teleport-radius: 10
+    # Seconds between teleports.
+    cooldown: 5
+    lore:
+    - '{color}Race: &fEnderman'
+    - '&7+{hearts} hearts.'
+    - '{color}Passive: &7Endermen do not get angry when you look at them.'
+    - ''
+    - '{color}Ability: &fBlink &7(Right Click)'
+    - '&7Teleport to a random spot within {teleport-radius} blocks.'
+    - '{color}Cooldown: &f{cooldown}s'
+  angelic:
+    hearts: 1
+    # Chance of a Bear Claw (from bears) or a Boar Tusk (from boars) when an Angelic player kills one.
+    drop-chance: 0.5
+    lore:
+    - '{color}Race: &fAngelic'
+    - '&7+{hearts} heart.'
+    - ''
+    - '{color}Blessed: &7Bears and boars drop their Claw and'
+    - '&7Tusk far more often when you kill them.'
+  blaze:
+    # Like Frost Walker II (radius 4), but lava turns to blackstone.
+    walker-radius: 4
+    # Seconds before the blackstone turns back into lava.
+    revert-seconds: 5
+    lore:
+    - '{color}Race: &fBlaze'
+    - '&7Normal health.'
+    - ''
+    - '{color}Always: &fFire Resistance &7(totems do not remove it).'
+    - '{color}Ability: &fLava Walker'
+    - '&7Lava under you turns to blackstone, like'
+    - '&7Frost Walker does for water.'
+
+# Rerolls (Race Reroll and Rune Reroll). Using one opens a menu: reroll your race or one of your runes.
+# The chances are in charms.chances (races) and runes.yml chances (runes). Everything you could get
+# then spins around you, slows down and stops on the result.
+rerolls:
+  spin-seconds: 3
+  # How many full turns the items make before they stop.
+  turns: 3
+  # How far from you (in blocks) the items circle.
+  radius: 1.7
+
+# The Race Reroll item and its recipe.
+race-reroll:
+  name: '&#F5C542&lRace Reroll'
+  lore:
+  - '&#F5C542Right click to reroll your race.'
+  - '&7You always get a different race than your current one.'
+  recipe:
+    # Crafting table rows, three letters each. A space is an empty slot.
+    shape:
+    - EGE
+    - DOD
+    - LIW
+    # Which item each letter stands for (any Minecraft material name).
+    ingredients:
+      E: EMERALD_BLOCK
+      G: GOLD_INGOT
+      D: DIAMOND
+      O: OBSIDIAN
+      L: LAVA_BUCKET
+      I: IRON_BLOCK
+      W: WATER_BUCKET
+
+# ---------------------------------------------------------------------------------------------
+# Bears and boars. They look like animated models (needs the resource pack) and fight like a hoglin:
+# they charge you and toss you into the air. (Hoglins vanish on Peaceful difficulty.)
+# ---------------------------------------------------------------------------------------------
+mobs:
+  enabled: true
+  # Every natural wolf spawn also spawns one bear and one boar next to it with this chance.
+  # 1.0 = exactly as common as wolves, 0.5 = half as common, 0 = none.
+  spawn-chance: 1.0
+  bear:
+    health: 40
+    # Half hearts: 8 = 4 hearts.
+    damage: 8
+    # Size of the hitbox. The model has a fixed size.
+    scale: 1.2
+    # Meat that always drops. Looting adds 0 to (level) more.
+    meat-min: 1
+    meat-max: 3
+    # Chance of a Bear Claw. 0.1 = 1 in 10.
+    claw-chance: 0.1
+  boar:
+    health: 24
+    damage: 6
+    scale: 0.85
+    meat-min: 1
+    meat-max: 3
+    # Chance of a Boar Tusk.
+    tusk-chance: 0.1
+
+# Raw meat drops normally. Meat is cooked when the animal dies burning or is killed with Fire Aspect, and raw meat
+# cooks in a furnace, smoker or campfire. Raw has the stats of raw beef and cooked has the stats of steak.
+# Meat keeps its normal name (Raw Beef / Steak) and only has the lore below.
+mob-items:
+  bear-meat-raw:
+    lore:
+    - '&7Tough, dark meat from a bear.'
+    - '{color}Cook it in a furnace, smoker or campfire.'
+  bear-meat:
+    lore:
+    - '&7Rich, hearty meat. As filling as steak.'
+  boar-meat-raw:
+    lore:
+    - '&7Gamey meat from a wild boar.'
+    - '{color}Cook it in a furnace, smoker or campfire.'
+  boar-meat:
+    lore:
+    - '&7Juicy roast boar. As filling as steak.'
+
+# Dropped by bears. Pick it up on your cursor and right click a sword in your inventory to apply it.
+bear-claw:
+  name: '&#B5835A&lBear Claw'
+  lore:
+  - '&7Torn from a bear.'
+  - '{color}Right click a sword with it'
+  - '{color}in your inventory to apply it.'
+  # Lore added to a sword that has a claw. {ticks} {damage} {interval} are replaced from this section.
+  sword-lore:
+  - ''
+  - '&#B5835A&lBear Claw'
+  - '&7Hits make targets bleed for {damage} damage.'
+  # How many times the target takes damage after a hit, how much (half hearts), and ticks between them (20 = 1s).
+  # With ticks: 3 and interval: 20 a hit bleeds for 3 seconds.
+  ticks: 1
+  damage: 1
+  interval: 20
+
+# Dropped by boars. Pick it up on your cursor and right click an armor piece in your inventory to apply it.
+boar-tusk:
+  name: '&#EADFC0&lBoar Tusk'
+  lore:
+  - '&7Torn from a boar.'
+  - '{color}Right click an armor piece with it'
+  - '{color}in your inventory to apply it.'
+  - '&7Gives +{armor} armor.'
+  # Armor points added to the piece (1 = half a chestplate icon).
+  armor: 1
+  # How many tusks one piece of armor can take.
+  max-per-piece: 1
+  # Lore added to an armor piece that has a tusk.
+  armor-lore:
+  - ''
+  - '&#EADFC0&lBoar Tusk'
+  - '&7+{armor} armor.'

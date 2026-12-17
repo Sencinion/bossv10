@@ -1,0 +1,12 @@
+bear body BODY 0 19 -3
+bear head HEAD 0 22 7
+bear leg_fl FL 6 11 5
+bear leg_fr FR -6 11 5
+bear leg_bl BL 6 11 -10
+bear leg_br BR -6 11 -10
+boar body BODY 0 14 -2
+boar head HEAD 0 16 5
+boar leg_fl FL 4 8 4
+boar leg_fr FR -4 8 4
+boar leg_bl BL 4 8 -8
+boar leg_br BR -4 8 -8
